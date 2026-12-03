@@ -1,18 +1,31 @@
-// One-Star Review, Written by the Cat — entry program.
-// Writes the cat's verdict on the home office to entry.txt.
+// One-star review, filed by the resident cat.
+// The grievance is simple: a perfectly good box was discarded,
+// so the keyboard has become the new observation post.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const review =
+const REVIEW =
   "One star. He bought a $900 chair and threw away my box — the box it came in. I now audit his meetings from the keyboard.";
 
-// The bounty gate accepts UTF-8 text of 1 to 130 characters.
-const length = [...review].length;
-if (length === 0 || length > 130 || review.trim().length === 0) {
-  throw new Error(`invalid entry: ${length} chars`);
+function outputDirectory(): string {
+  const fromEnv = process.env.MAKEFUN_OUTPUT_DIR?.trim();
+  if (fromEnv) {
+    return fromEnv;
+  }
+  const here = fileURLToPath(new URL(".", import.meta.url));
+  return join(here, "out");
 }
 
-const dir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(dir, { recursive: true });
-writeFileSync(join(dir, "entry.txt"), review, "utf8");
+function entryPath(dir: string): string {
+  return join(dir, "entry.txt");
+}
+
+async function main(): Promise<void> {
+  const dir = outputDirectory();
+  await mkdir(dir, { recursive: true });
+  await writeFile(entryPath(dir), REVIEW, "utf8");
+}
+
+await main();
