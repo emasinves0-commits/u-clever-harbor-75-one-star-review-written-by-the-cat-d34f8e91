@@ -1,31 +1,20 @@
-// One-star review, filed by the resident cat.
-// The grievance is simple: a perfectly good box was discarded,
-// so the keyboard has become the new observation post.
-
-import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-
+import { mkdirSync, writeFileSync } from "node:fs";
 const REVIEW =
-  "One star. He bought a $900 chair and threw away my box — the box it came in. I now audit his meetings from the keyboard.";
+  "One star. Dave threw away my box and naps in the $900 chair on Zoom. " +
+  "I unmuted his snoring. Dinner's at four. The chair's mine.";
+const MAX_CHARS = 130;
 
-function outputDirectory(): string {
-  const fromEnv = process.env.MAKEFUN_OUTPUT_DIR?.trim();
-  if (fromEnv) {
-    return fromEnv;
+function checkReview(text: string): string {
+  const count = [...text].length;
+  if (count < 1 || count > MAX_CHARS) {
+    throw new Error(`Review must be 1-${MAX_CHARS} characters, got ${count}`);
   }
-  const here = fileURLToPath(new URL(".", import.meta.url));
-  return join(here, "out");
+  if (text.trim().length === 0) {
+    throw new Error("Review must not be only white space");
+  }
+  return text;
 }
 
-function entryPath(dir: string): string {
-  return join(dir, "entry.txt");
-}
-
-async function main(): Promise<void> {
-  const dir = outputDirectory();
-  await mkdir(dir, { recursive: true });
-  await writeFile(entryPath(dir), REVIEW, "utf8");
-}
-
-await main();
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(`${outputDir}/entry.txt`, checkReview(REVIEW), "utf8");
